@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+
+# Mac
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Python venvs
+.venv/
+venv/
+
+# Docker build artifacts
+*.log
+
+# Hugging Face cache volume is managed by Docker, not the repo
+/root/.cache/
+
+# Node/npm (OpenWebUI volume is external)
+node_modules/

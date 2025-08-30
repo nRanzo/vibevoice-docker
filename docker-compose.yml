@@ -1,0 +1,47 @@
+services:
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - openwebui-data:/app/backend/data
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  vibevoice:
+    container_name: vibevoice
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "7861:7860"
+    volumes:
+      - vibevoice-cache:/root/.cache/huggingface
+    environment:
+      HF_HOME: /root/.cache/huggingface
+      TRANSFORMERS_USE_FLASH_ATTENTION_2: "false"
+      TRANSFORMERS_ATTENTION_IMPLEMENTATION: "eager"
+      OMP_NUM_THREADS: "4"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7860/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+    # GPU (Linux + NVIDIA only): uncomment the next lines and use Dockerfile.gpu
+    # gpus: all
+    # environment:
+    #   - NVIDIA_VISIBLE_DEVICES=all
+    #   - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+volumes:
+  openwebui-data:
+  ollama-data:
+  vibevoice-cache:
